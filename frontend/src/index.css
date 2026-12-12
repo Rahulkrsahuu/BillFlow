@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+/* Light theme */
+:root {
+  color-scheme: light;
+
+  --background: #F6F7FB;
+  --surface: #FFFFFF;
+  --surface-secondary: #EEF0F6;
+
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --accent: #818CF8;
+
+  --text-primary: #111827;
+  --text-secondary: #64748B;
+  --border: #E2E8F0;
+
+  --success: #15803D;
+  --warning: #B45309;
+  --error: #DC2626;
+
+  --radius: 12px;
+}
+
+/* Dark theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #0D0D16;
+  --surface: #181824;
+  --surface-secondary: #222233;
+
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --accent: #A5B4FC;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #A1A1B5;
+  --border: #28283D;
+
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --error: #F87171;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Inter", "Noto Sans", sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Manrope", "Noto Sans", sans-serif;
+}
+
+button, select {
+  cursor: pointer;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #4F46E5;
+  color: white;
+}
+
+.bf-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.bf-input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 15px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface);
+  color: var(--text-primary);
+
+  outline: none;
+  transition: border-color 0.2s,
+              box-shadow 0.2s;
+}
+
+.bf-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #818cf820;
+}
+
+.bf-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 14px;
+
+  background: var(--primary);
+  color: white;
+
+  border-radius: 10px;
+  font-weight: 600;
+
+  transition: background-color 0.2s;
+}
+
+.bf-button:hover {
+  background: var(--primary-hover);
+}
+
+.bf-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

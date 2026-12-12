@@ -1,0 +1,13 @@
+const express = require("express");
+const requireAuth = require("../middleware/authMiddleware");
+const c = require("../controllers/productController");
+const router = express.Router();
+router.use(requireAuth, c.requireStore);
+router.get("/", c.list);
+router.get("/barcode/:barcode", c.barcode);
+router.get("/:id", c.get);
+router.post("/", c.create);
+router.patch("/:id", c.update);
+router.post("/:id/stock", c.adjust);
+router.patch("/:id/status", c.archive);
+module.exports = router;

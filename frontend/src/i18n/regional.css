@@ -1,0 +1,84 @@
+.bf-language-select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.land-desktop-actions .bf-language-select {
+  max-width: 142px;
+}
+.land-mobile-preferences .bf-language-select {
+  width: 100%;
+  max-width: 100%;
+}
+.bf-language-notice {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  opacity: 0.78;
+  max-width: 65ch;
+  margin-block: 0.65rem;
+}
+.land-language-list {
+  padding-block: 2.5rem;
+  scroll-margin-top: 6rem;
+}
+.land-language-list h2 {
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.5rem;
+}
+.land-language-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+}
+.land-language-grid button {
+  border: 1px solid #818cf84a;
+  border-radius: 10px;
+  padding: 0.65rem 0.7rem;
+  text-align: start;
+  background: transparent;
+  color: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.land-language-grid button[aria-pressed="true"] {
+  border-color: #818cf8;
+  outline: 1px solid #818cf8;
+  background: #6366f115;
+}
+.land-language-grid small {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.78;
+  margin-top: 0.2rem;
+}
+[dir="rtl"] .bf-language-select,
+[dir="rtl"] .land-language-grid {
+  direction: rtl;
+}
+[dir="rtl"] .issued-invoice table td,
+[dir="rtl"] .issued-invoice table th {
+  text-align: start;
+}
+.issued-invoice[dir="rtl"] .issued-lines td:last-child,
+.issued-invoice[dir="rtl"] .issued-lines th:last-child {
+  text-align: end;
+}
+.issued-invoice[dir="rtl"] .issued-meta {
+  text-align: end;
+}
+/* Keep illustrative product screenshots and numeric identifiers readable. */
+.land-visual {
+  direction: ltr;
+}
+@media (max-width: 420px) {
+  .land-language-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .land-language-grid button {
+    font-size: 0.85rem;
+  }
+}

@@ -1,0 +1,117 @@
+import i18n from "./config";
+const rows = [
+  [
+    "posIntro",
+    "Shared cart across your devices.",
+    "सभी उपकरणों पर साझा कार्ट।",
+    "Sabhi devices par shared cart.",
+  ],
+  [
+    "posScan",
+    "Scan for billing",
+    "बिलिंग के लिए स्कैन",
+    "Billing ke liye scan",
+  ],
+  ["posLive", "Live connection", "लाइव कनेक्शन", "Live connection"],
+  [
+    "posFallback",
+    "Live connection unavailable · Refresh every 10 seconds",
+    "लाइव कनेक्शन नहीं · हर 10 सेकंड में रिफ्रेश",
+    "Live connection nahi · Har 10 second refresh",
+  ],
+  [
+    "posSession",
+    "Session expired. Sign in again.",
+    "सत्र समाप्त। फिर लॉगिन करें।",
+    "Session expire ho gaya. Dobara login karein.",
+  ],
+  [
+    "posFetchError",
+    "Could not load data. Retry.",
+    "डेटा लोड नहीं हुआ। फिर कोशिश करें।",
+    "Data load nahi hua. Retry karein.",
+  ],
+  [
+    "posSearch",
+    "Search name, SKU or barcode",
+    "नाम, SKU या बारकोड खोजें",
+    "Name, SKU ya barcode search karein",
+  ],
+  ["posAdd", "Add", "जोड़ें", "Add karein"],
+  [
+    "posSearchTip",
+    "Add one unit at a time, or change quantity in the cart.",
+    "एक इकाई जोड़ें या कार्ट में मात्रा बदलें।",
+    "Ek unit add karein ya cart mein quantity badlein.",
+  ],
+  ["posCart", "Billing cart", "बिलिंग कार्ट", "Billing cart"],
+  [
+    "posEmpty",
+    "Scan or search products to start.",
+    "शुरू करने के लिए उत्पाद स्कैन करें।",
+    "Product scan ya search karein.",
+  ],
+  ["posDecrease", "Decrease", "घटाएँ", "Kam karein"],
+  ["posRemove", "Remove", "हटाएँ", "Hatayein"],
+  ["posSubtotal", "Product subtotal", "उत्पाद उप-योग", "Product subtotal"],
+  [
+    "posEstimate",
+    "Estimated product subtotal only. Tax and discounts are not calculated here.",
+    "केवल अनुमानित उप-योग। यहाँ कर और छूट नहीं जुड़ी हैं।",
+    "Sirf estimated subtotal. Tax aur discount abhi nahi jude hain.",
+  ],
+  ["posClear", "Clear cart", "कार्ट खाली करें", "Cart clear karein"],
+  [
+    "posClearConfirm",
+    "Clear the shared cart on every device?",
+    "सभी उपकरणों पर कार्ट खाली करें?",
+    "Sabhi devices par cart clear karein?",
+  ],
+  [
+    "posCheckoutLater",
+    "Checkout and invoices arrive in the next billing phase. Stock is not deducted yet.",
+    "चेकआउट और बिल अगले चरण में आएँगे। स्टॉक अभी नहीं घटता।",
+    "Checkout aur invoice next phase mein. Stock abhi nahi ghatega.",
+  ],
+  ["posQty", "Quantity", "मात्रा", "Quantity"],
+  ["posSet", "Set", "सेट", "Set"],
+  [
+    "posInvalidQty",
+    "Enter a positive quantity with up to 3 decimals.",
+    "तीन दशमलव तक धनात्मक मात्रा दर्ज करें।",
+    "Positive quantity enter karein, max 3 decimals.",
+  ],
+  [
+    "posUncertain",
+    "Request result uncertain. Review the cart before scanning or retrying.",
+    "अनुरोध का परिणाम स्पष्ट नहीं। पुनः प्रयास से पहले कार्ट देखें।",
+    "Request ka result clear nahi. Retry se pehle cart check karein.",
+  ],
+  [
+    "posScanIntro",
+    "Scan to add one unit to your shared cart.",
+    "साझा कार्ट में एक इकाई जोड़ने के लिए स्कैन करें।",
+    "Shared cart mein ek unit add karne ke liye scan karein.",
+  ],
+  [
+    "posScanPrivacy",
+    "Camera frames stay on your device. Scanning adds to your cart, not to completed sales.",
+    "कैमरा चित्र उपकरण पर रहते हैं। स्कैन कार्ट में जोड़ता है, बिक्री पूरी नहीं करता।",
+    "Camera frames device par rehte hain. Scan cart mein add karta hai, sale complete nahi hoti.",
+  ],
+  [
+    "posAdded",
+    "Added to shared cart",
+    "साझा कार्ट में जोड़ा गया",
+    "Shared cart mein add ho gaya",
+  ],
+];
+["en", "hi", "hi-Latn"].forEach((lng, i) =>
+  i18n.addResourceBundle(
+    lng,
+    "translation",
+    Object.fromEntries(rows.map((r) => [r[0], r[i + 1]])),
+    true,
+    true,
+  ),
+);

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Production builds
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Backups
+*backup*/
+*.archive
+*.archive.gz
+*.bson
+*.dump
+
+# System files
+.DS_Store
+Thumbs.db
