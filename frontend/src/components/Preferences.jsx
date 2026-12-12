@@ -1,10 +1,10 @@
 import { Sun, Moon, Monitor } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../providers/ThemeProvider";
+import LanguageSelect from "./LanguageSelect";
 
 export default function Preferences() {
-
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const { theme, setTheme } = useTheme();
 
     const themes = [
@@ -16,26 +16,14 @@ export default function Preferences() {
     return (
         <div className="flex flex-wrap items-center gap-2">
 
-            <select
-                value={i18n.language}
-                aria-label={t("language")}
-                onChange={(e) =>
-                    i18n.changeLanguage(e.target.value)
-                }
-                className="rounded-lg border
-                border-[var(--border)]
-                bg-[var(--surface)] p-2 text-sm"
-            >
-                <option value="en">English</option>
-                <option value="hi">हिन्दी</option>
-                <option value="hi-Latn">Hinglish</option>
-            </select>
+            {/* Language Selector */}
+            <LanguageSelect />
 
+            {/* Theme Selector */}
             <div className="flex gap-1 rounded-lg
                 border border-[var(--border)] p-1">
 
                 {themes.map(([value, Icon]) => (
-
                     <button
                         key={value}
                         type="button"
@@ -51,7 +39,6 @@ export default function Preferences() {
                     >
                         <Icon size={16} />
                     </button>
-
                 ))}
 
             </div>

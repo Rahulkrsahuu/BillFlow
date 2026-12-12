@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import Preferences from "../components/Preferences";
-
+import LanguageSelect from "../components/LanguageSelect";
 import { languageList, normalizeLanguage } from "../i18n/languages.mjs";
 import "../landing-mobile.css";
 const features = [ScanBarcode, Receipt, Package, Users, BarChart3, Smartphone];
@@ -89,7 +89,7 @@ export default function Landing({ user, store }) {
             <a href="#workflow">{t("landWorkflow")}</a>
           </nav>
           <div className="land-nav-actions land-desktop-actions">
-            <Preferences/>
+            <LanguageSelect compact />
             {!user && (
               <Link className="land-signin" to="/login">
                 {t("landSignIn")}
