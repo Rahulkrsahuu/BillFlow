@@ -1,4 +1,5 @@
 const bcrypt = require("bcryptjs");
+const { randomUUID } = require("node:crypto");
 const emailOtp = require("../services/emailOtp");
 
 const User = require("../models/User");
@@ -159,7 +160,7 @@ const login = async (req, res, next) => {
         }
 
         const challenge = await emailOtp.begin(user.email, {
-            purpose: "login", userId: user._id
+            purpose: "login", userId: user._id, authVersion: user.authVersion ?? null
         });
 
         res.status(202).json({ success: true, verificationRequired: true, challenge });
@@ -194,7 +195,7 @@ const verifyEmailCode = async (req, res, next) => {
             });
         } else {
             user = await User.findOneAndUpdate(
-                { _id: pending.userId, email: pending._id, isActive: true },
+                { _id: pending.userId, email: pending._id, isActive: true, authVersion: pending.authVersion ?? null },
                 { $set: { emailVerifiedAt: now } },
                 { returnDocument: "after" }
             );
@@ -213,7 +214,48 @@ const verifyEmailCode = async (req, res, next) => {
 };
 
 
-// // CURRENT USER
+const requestPasswordReset = async (req, res, next) => {
+    try {
+        const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Enter a valid email address." });
+        }
+        const user = await User.findOne({ email, isActive: true }).select("_id authVersion").lean();
+        const challenge = await emailOtp.begin(email, {
+            purpose: "password-reset", userId: user?._id, authVersion: user?.authVersion ?? null
+        });
+        return res.status(202).json({
+            success: true, challenge,
+            message: "If an active account matches the address, we sent a reset code."
+        });
+    } catch (error) {
+        return otpFailure(error, res, next);
+    }
+};
+
+const resetPassword = async (req, res, next) => {
+    try {
+        const { challenge, code, password } = req.body || {};
+        if (typeof password !== "string" || password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
+            return res.status(400).json({ success: false, code: "INVALID_PASSWORD" });
+        }
+        const pending = await emailOtp.consume(challenge, code, true);
+        if (!pending.userId) return res.status(400).json({ success: false, code: "INVALID_OTP" });
+        const hashedPassword = await bcrypt.hash(password, 12);
+        const result = await User.updateOne(
+            { _id: pending.userId, email: pending.email, isActive: true, authVersion: pending.authVersion ?? null },
+            { $set: { password: hashedPassword, authVersion: randomUUID(), emailVerifiedAt: new Date() } }
+        );
+        if (!result.modifiedCount) return res.status(400).json({ success: false, code: "INVALID_OTP" });
+        res.clearCookie("billflow_token", cookieOptions);
+        return res.json({ success: true, message: "Password reset. Sign in with your new password." });
+    } catch (error) {
+        return otpFailure(error, res, next);
+    }
+};
+
+
+// CURRENT USER
 
 const getMe = async (req, res, next) => {
 
@@ -263,6 +305,8 @@ module.exports = {
     login,
     verifyEmailCode,
     resendEmailCode,
+    requestPasswordReset,
+    resetPassword,
     getMe,
     logout
 };

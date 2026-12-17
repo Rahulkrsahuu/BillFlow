@@ -125,3 +125,88 @@ test("email OTP gates real signup and login HTTP routes", { skip: !uri }, async 
         await mongoose.disconnect();
     }
 });
+
+test("password reset requires its own code, revokes sessions and keeps account data", { skip: !uri }, async () => {
+    assert.match(uri, /^mongodb:\/\/127\.0\.0\.1:\d+(?:\/)?$/);
+    process.env.JWT_SECRET = randomBytes(48).toString("hex");
+    process.env.OTP_SECRET = randomBytes(32).toString("hex");
+    process.env.RESEND_API_KEY = "integration-test-only";
+    process.env.OTP_FROM_EMAIL = "BillFlow <verify@example.test>";
+    await mongoose.connect(uri, { dbName: "billflow_reset_test_" + randomBytes(8).toString("hex") });
+    const bcrypt = require("bcryptjs");
+    const realFetch = global.fetch;
+    const mail = [];
+    global.fetch = async (url, opts) => {
+        if (url !== "https://api.resend.com/emails") return realFetch(url, opts);
+        const { subject, text } = JSON.parse(opts.body);
+        mail.push({ subject, code: /code is (\d{6})\./.exec(text)[1] });
+        return new Response(null, { status: 200 });
+    };
+    const app = express();
+    app.set("trust proxy", 1);
+    app.use(express.json(), cookieParser());
+    app.use("/api/auth", routes);
+    const listener = app.listen(0, "127.0.0.1");
+    try {
+        await Promise.all([User, Store, Session, EmailChallenge].map((model) => model.init()));
+        if (!listener.listening) await new Promise((resolve) => listener.once("listening", resolve));
+        const base = "http://127.0.0.1:" + listener.address().port + "/api/auth";
+        async function call(path, values, cookie) {
+            const response = await realFetch(base + path, {
+                method: values ? "POST" : "GET",
+                headers: { "X-Forwarded-For": "192.0.2.25", ...(values ? { "Content-Type": "application/json" } : cookie ? { Cookie: cookie } : {}) },
+                body: values ? JSON.stringify(values) : undefined
+            });
+            return { status:response.status, data:await response.json(), cookie:response.headers.get("set-cookie") };
+        }
+        const email = "reset@example.test";
+        const oldPassword = "old-password-54321";
+        const newPassword = "new-password-23456";
+        const user = await User.create({ email, name: "Test owner", password: await bcrypt.hash(oldPassword, 4) });
+        const login = await call("/login",{ email, password:oldPassword });
+        const loginCode = mail.at(-1).code;
+        assert.equal((await call("/password/reset",{ challenge:login.data.challenge, code:loginCode, password:newPassword })).status,400);
+        const signedIn = await call("/otp/verify",{ challenge:login.data.challenge, code:loginCode });
+        assert.equal(signedIn.status,200);
+        const currentCookie = signedIn.cookie.split(";")[0];
+        const numberBefore = mail.length;
+        const unknown = await call("/password/forgot",{ email:"not-found@example.test" });
+        assert.equal(unknown.status,202);
+        assert.equal(mail.length,numberBefore);
+
+        await EmailChallenge.updateOne({ _id:email }, { nextSendAt: new Date(0) });
+        const staleLogin = await call("/login",{ email, password:oldPassword });
+        const staleLoginCode = mail.at(-1).code;
+
+        const reset = await call("/password/forgot",{ email });
+        assert.equal(reset.status,202);
+        assert.equal(reset.data.message,unknown.data.message);
+        assert.deepEqual(Object.keys(reset.data).sort(), Object.keys(unknown.data).sort());
+        assert.equal(reset.cookie,null);
+        assert.equal(mail.at(-1).subject,"Your BillFlow password reset code");
+        const code = mail.at(-1).code;
+        assert.equal((await call("/otp/verify",{ challenge:reset.data.challenge, code })).status,400);
+        assert.equal((await call("/password/reset",{ challenge:reset.data.challenge, code, password:"short" })).data.code,"INVALID_PASSWORD");
+        assert.equal((await call("/password/reset",{ challenge:reset.data.challenge, code: code === "000000" ? "111111" : "000000", password:newPassword })).status,400);
+        const changed = await call("/password/reset",{ challenge:reset.data.challenge, code, password:newPassword });
+        assert.equal(changed.status,200);
+        assert.match(changed.cookie,/1970/);
+        assert.equal((await call("/me",null,currentCookie)).status,401);
+        assert.equal((await call("/otp/verify",{ challenge:staleLogin.data.challenge, code:staleLoginCode })).status,401);
+        assert.equal((await call("/password/reset",{ challenge:reset.data.challenge, code, password:newPassword })).status,400);
+        assert.equal((await call("/login",{ email, password:oldPassword })).status,401);
+        await EmailChallenge.updateOne({ _id:email }, { nextSendAt: new Date(0) });
+        const updatedLogin = await call("/login",{ email, password:newPassword });
+        assert.equal(updatedLogin.status,202);
+        const verified = await call("/otp/verify",{ challenge:updatedLogin.data.challenge, code:mail.at(-1).code });
+        assert.equal(verified.status,200);
+        assert.equal(verified.data.user.id,String(user._id));
+        assert.equal((await call("/me",null,verified.cookie.split(";")[0])).status,200);
+        assert.equal(await User.countDocuments(),1);
+    } finally {
+        global.fetch = realFetch;
+        await new Promise((resolve) => listener.close(resolve));
+        await mongoose.connection.dropDatabase();
+        await mongoose.disconnect();
+    }
+});

@@ -298,6 +298,14 @@ export default function AuthPage({ isRegister = false }) {
                             </>
                         )}
 
+                        {!isRegister && !challenge && (
+                            <p className="mb-4 text-right text-sm">
+                                <Link className="font-semibold text-[var(--accent)]" to="/forgot-password">
+                                    {t("forgotPassword")}
+                                </Link>
+                            </p>
+                        )}
+
                         <button type="submit"
                             disabled={loading || Boolean(challenge && code.length !== 6)}
                             className="bf-button"

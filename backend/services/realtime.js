@@ -25,7 +25,9 @@ async function account(req) {
     isActive: true,
     role: "owner",
   }).lean();
-  if (!session || !user) throw new Error("Unauthorized");
+  if (!session || !user || (user.authVersion ?? null) !== (session.authVersion ?? null)) {
+    throw new Error("Unauthorized");
+  }
   const store = await Store.findOne({ ownerId: user._id }).select("_id").lean();
   if (!store) throw new Error("Unauthorized");
   return { storeId: String(store._id), sid: String(session._id) };

@@ -134,6 +134,48 @@ const otpTranslations = {
     }
 };
 
+const resetTranslations = {
+    "en": {
+        "forgotPassword": "Forgot password?",
+        "resetPassword": "Reset password",
+        "sendResetCode": "Send reset code",
+        "resetInstructions": "If an active BillFlow account matches {{email}}, we sent a 6-digit reset code. The code expires in 10 minutes.",
+        "newPassword": "New BillFlow password",
+        "confirmPassword": "Confirm new password",
+        "passwordMismatch": "The passwords don’t match.",
+        "passwordPolicy": "Use at least 12 characters and no more than 72 UTF-8 bytes.",
+        "passwordResetDone": "Password reset",
+        "signInWithNewPassword": "Sign in with your new BillFlow password. Your previous sessions are no longer valid.",
+        "backToSignIn": "Back to sign in"
+    },
+    "hi": {
+        "forgotPassword": "पासवर्ड भूल गए?",
+        "resetPassword": "पासवर्ड रीसेट करें",
+        "sendResetCode": "रीसेट कोड भेजें",
+        "resetInstructions": "अगर {{email}} से कोई सक्रिय BillFlow खाता जुड़ा है, तो 6 अंकों का कोड भेजा गया है। यह 10 मिनट में समाप्त होगा।",
+        "newPassword": "नया BillFlow पासवर्ड",
+        "confirmPassword": "नया पासवर्ड दोबारा दर्ज करें",
+        "passwordMismatch": "दोनों पासवर्ड एक जैसे नहीं हैं।",
+        "passwordPolicy": "कम से कम 12 अक्षर और अधिकतम 72 UTF-8 बाइट इस्तेमाल करें।",
+        "passwordResetDone": "पासवर्ड बदल गया",
+        "signInWithNewPassword": "नए BillFlow पासवर्ड से साइन इन करें। पुराने सेशन बंद हो गए हैं।",
+        "backToSignIn": "साइन इन पर लौटें"
+    },
+    "hi-Latn": {
+        "forgotPassword": "Password bhool gaye?",
+        "resetPassword": "Password reset karein",
+        "sendResetCode": "Reset code bhejein",
+        "resetInstructions": "Agar {{email}} se active BillFlow account juda hai, toh 6-digit reset code bheja gaya hai. Yeh 10 minute mein expire hoga.",
+        "newPassword": "Naya BillFlow password",
+        "confirmPassword": "Naya password dobara daalein",
+        "passwordMismatch": "Dono passwords match nahi karte.",
+        "passwordPolicy": "Kam se kam 12 characters aur maximum 72 UTF-8 bytes rakhein.",
+        "passwordResetDone": "Password reset ho gaya",
+        "signInWithNewPassword": "Naye BillFlow password se sign in karo. Purane sessions ab valid nahi hain.",
+        "backToSignIn": "Sign in par wapas jaayein"
+    }
+};
+
 const businessTypes = {
     en: [
         "Supermarket", "Grocery", "Pharmacy",
@@ -164,7 +206,7 @@ Object.entries(translations).forEach(
             ])
         );
 
-        Object.assign(resource, otpTranslations[language]);
+        Object.assign(resource, otpTranslations[language], resetTranslations[language]);
 
         typeKeys.forEach((key, index) => {
             resource[key] =

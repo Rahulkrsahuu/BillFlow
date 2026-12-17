@@ -9,6 +9,8 @@ const {
     login,
     verifyEmailCode,
     resendEmailCode,
+    requestPasswordReset,
+    resetPassword,
     getMe,
     logout
 } = require("../controllers/authController");
@@ -33,6 +35,8 @@ router.post("/register", authLimiter, register);
 router.post("/login", authLimiter, login);
 router.post("/otp/verify", authLimiter, verifyEmailCode);
 router.post("/otp/resend", authLimiter, resendEmailCode);
+router.post("/password/forgot", authLimiter, requestPasswordReset);
+router.post("/password/reset", authLimiter, resetPassword);
 
 router.get("/me", requireAuth, getMe);
 router.post("/logout", requireAuth, logout);

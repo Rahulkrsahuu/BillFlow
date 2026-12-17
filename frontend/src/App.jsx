@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "./providers/AuthProvider";
 import AuthPage from "./pages/AuthPage";
+import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
@@ -92,6 +93,7 @@ export default function App() {
             )
           }
         />
+        <Route path="/forgot-password" element={user ? <Navigate to={dest} replace /> : <ResetPassword />} />
         <Route
           path="/onboarding"
           element={

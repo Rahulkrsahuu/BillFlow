@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
 
+    authVersion: String,
+
     name: {
         type: String,
         required: true,

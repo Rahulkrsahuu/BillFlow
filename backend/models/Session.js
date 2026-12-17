@@ -9,6 +9,8 @@ const sessionSchema = new mongoose.Schema({
         index: true
     },
 
+    authVersion: String,
+
     device: {
         type: String,
         default: "Unknown device"

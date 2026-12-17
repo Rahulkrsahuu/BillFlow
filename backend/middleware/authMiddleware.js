@@ -51,7 +51,7 @@ const requireAuth = async (req, res, next) => {
             decoded.sub
         );
 
-        if (!user || !user.isActive) {
+        if (!user || !user.isActive || (user.authVersion ?? null) !== (session.authVersion ?? null)) {
             return unauthorized();
         }
 

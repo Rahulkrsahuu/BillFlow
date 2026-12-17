@@ -2,6 +2,8 @@
 
 BillFlow still uses its own password. Users **never** enter their Google account password. At registration and at each new password sign-in, the app sends a six-digit email code. A new account or session is created only after a correct code. Existing accounts, passwords and store data stay intact; an existing session can continue until its normal expiration, and its next sign-in uses OTP.
 
+**Forgot password:** From sign-in, request a reset code using the account email. Enter that code plus the new password twice. The reset code cannot be used to sign in, and a successful reset does not sign you in automatically. Existing sessions and older outstanding sign-in challenges stop working; users should then sign in with the new password and a fresh sign-in OTP. Unknown account requests return the same generic message without delivering mail.
+
 ## Configure before deploying
 
 1. In [Resend](https://resend.com/docs/dashboard/domains/introduction), verify a sender domain you control. Use an isolated sending subdomain if you already use the root domain for mail. Do not replace your existing root mail DNS records.

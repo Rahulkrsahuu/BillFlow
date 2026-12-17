@@ -14,6 +14,7 @@ const createSession = async (user, req, res) => {
 
     const session = await Session.create({
         userId: user._id,
+        authVersion: user.authVersion,
         device: (
             req.get("user-agent") || "Unknown"
         ).slice(0, 300),

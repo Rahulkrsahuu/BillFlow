@@ -5,6 +5,7 @@ const codeLifetime = 10 * 60_000;
 const resendDelay = 60_000;
 const requestLifetime = 30 * 60_000;
 const maxAttempts = 5;
+const resetPurpose = "password-reset";
 
 class OtpError extends Error {
     constructor(status, code, message) {
@@ -30,7 +31,7 @@ function hashCode(secret, tokenHash, code) {
     return createHmac("sha256", Buffer.from(secret, "hex")).update(tokenHash + ":" + code).digest("hex");
 }
 
-async function deliver(email, code, { apiKey, from }, tokenHash, codeHash) {
+async function deliver(email, code, { apiKey, from }, tokenHash, codeHash, purpose) {
     try {
         const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
@@ -38,8 +39,8 @@ async function deliver(email, code, { apiKey, from }, tokenHash, codeHash) {
             body: JSON.stringify({
                 from,
                 to: [email],
-                subject: "Your BillFlow verification code",
-                text: "Your BillFlow verification code is " + code + ". It expires in 10 minutes. If you didn't request it, you can ignore this email. Never share this code."
+                subject: purpose === resetPurpose ? "Your BillFlow password reset code" : "Your BillFlow verification code",
+                text: (purpose === resetPurpose ? "Your BillFlow password reset code is " : "Your BillFlow verification code is ") + code + ". It expires in 10 minutes. If you didn't request it, you can ignore this email. Never share this code."
             }),
             signal: AbortSignal.timeout(8000)
         });
@@ -64,22 +65,29 @@ function freshCode(config, tokenHash, now) {
     };
 }
 
-async function begin(email, { purpose, name, passwordHash, userId }) {
+function dispatch(email, code, cfg, tokenHash, codeHash, purpose, userId) {
+    if (purpose !== resetPurpose) return deliver(email, code, cfg, tokenHash, codeHash, purpose);
+    // Always return the same reset response without waiting on external delivery.
+    // Missing/inactive accounts get indistinguishable challenges but no email.
+    if (userId) void deliver(email, code, cfg, tokenHash, codeHash, purpose).catch(() => {});
+}
+
+async function begin(email, { purpose, name, passwordHash, userId, authVersion }) {
     const cfg = mailConfig();
     const now = new Date();
     const challenge = randomBytes(32).toString("hex");
     const tokenHash = hashToken(challenge);
     const { code, fields } = freshCode(cfg, tokenHash, now);
     // Replacement is atomic. The duplicate-key path also covers concurrent first requests.
-    const $set = { ...fields, tokenHash, purpose, purgeAt: new Date(+now + requestLifetime) };
+    const $set = { ...fields, email, tokenHash, purpose, purgeAt: new Date(+now + requestLifetime) };
     const $unset = { consumedAt: 1 };
-    for (const [key, value] of Object.entries({ name, passwordHash, userId })) {
+    for (const [key, value] of Object.entries({ name, passwordHash, userId, authVersion })) {
         if (value === undefined) $unset[key] = 1;
         else $set[key] = value;
     }
     try {
         await EmailChallenge.findOneAndUpdate(
-            { _id: email, nextSendAt: { $lte: now } },
+            { _id: purpose === resetPurpose ? "reset:" + email : email, nextSendAt: { $lte: now } },
             { $set, $unset },
             { upsert: true }
         );
@@ -87,7 +95,7 @@ async function begin(email, { purpose, name, passwordHash, userId }) {
         if (error.code === 11000) throw cooldown();
         throw error;
     }
-    await deliver(email, code, cfg, tokenHash, fields.codeHash);
+    await dispatch(email, code, cfg, tokenHash, fields.codeHash, purpose, userId);
     return challenge;
 }
 
@@ -107,20 +115,21 @@ async function resend(challenge) {
         if (await EmailChallenge.exists(pending)) throw cooldown();
         throw invalidCode();
     }
-    await deliver(updated._id, code, cfg, tokenHash, fields.codeHash);
+    await dispatch(updated.email || updated._id, code, cfg, tokenHash, fields.codeHash, updated.purpose, updated.userId);
 }
 
-async function consume(challenge, code) {
+async function consume(challenge, code, passwordReset = false) {
     if (!tokenOk(challenge) || typeof code !== "string" || !/^\d{6}$/.test(code)) throw invalidCode();
     const { secret } = mailConfig();
     const now = new Date();
     const tokenHash = hashToken(challenge);
     const codeHash = hashCode(secret, tokenHash, code);
     const pending = { tokenHash, purgeAt: { $gt: now }, consumedAt: { $exists: false },
-        expiresAt: { $gt: now }, attempts: { $lt: maxAttempts } };
+        expiresAt: { $gt: now }, attempts: { $lt: maxAttempts },
+        purpose: passwordReset ? resetPurpose : { $in: ["register", "login"] } };
     const result = await EmailChallenge.findOneAndUpdate(
         { ...pending, codeHash },
-        { $set: { consumedAt: now }, $unset: { codeHash: 1, passwordHash: 1, name: 1, userId: 1 } },
+        { $set: { consumedAt: now }, $unset: { codeHash: 1, passwordHash: 1, name: 1, userId: 1, authVersion: 1 } },
         { returnDocument: "before" }
     );
     if (result) return result;
