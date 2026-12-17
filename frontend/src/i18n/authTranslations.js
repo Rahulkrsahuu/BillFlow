@@ -95,6 +95,45 @@ const translations = {
     ]
 };
 
+const otpTranslations = {
+    "en": {
+        "billflowPassword": "BillFlow password",
+        "verifyEmail": "Verify email",
+        "emailCode": "6-digit code",
+        "otpInstructions": "We sent a 6-digit code to {{email}}. It expires in 10 minutes. Check spam if you don’t see it.",
+        "resendCode": "Resend code",
+        "startOver": "Start over",
+        "otpResent": "A new code was sent. Use the most recent email.",
+        "invalidOtp": "This code is wrong or has expired. Resend a code or start over.",
+        "otpCooldown": "Too many requests. Wait at least a minute before trying again.",
+        "otpUnavailable": "BillFlow couldn’t send a verification email. Try again later."
+    },
+    "hi": {
+        "billflowPassword": "BillFlow का पासवर्ड",
+        "verifyEmail": "ईमेल सत्यापित करें",
+        "emailCode": "6 अंकों का कोड",
+        "otpInstructions": "{{email}} पर 6 अंकों का कोड भेजा गया है। यह 10 मिनट में समाप्त होगा। ईमेल न दिखे तो स्पैम फ़ोल्डर देखें।",
+        "resendCode": "कोड फिर से भेजें",
+        "startOver": "फिर से शुरू करें",
+        "otpResent": "नया कोड भेजा गया है। सबसे नया ईमेल देखें।",
+        "invalidOtp": "कोड गलत है या समाप्त हो गया है। नया कोड मँगाएँ या फिर से शुरू करें।",
+        "otpCooldown": "बहुत अधिक अनुरोध। दोबारा कोशिश करने से पहले कम से कम एक मिनट रुकें।",
+        "otpUnavailable": "सत्यापन ईमेल नहीं भेजा जा सका। बाद में फिर कोशिश करें।"
+    },
+    "hi-Latn": {
+        "billflowPassword": "BillFlow ka password",
+        "verifyEmail": "Email verify karein",
+        "emailCode": "6-digit code",
+        "otpInstructions": "{{email}} par 6-digit code bheja hai. Yeh 10 minute mein expire hoga. Email na dikhe toh spam check karein.",
+        "resendCode": "Code dobara bhejein",
+        "startOver": "Phir se shuru karein",
+        "otpResent": "Naya code bheja hai. Sabse naya email check karein.",
+        "invalidOtp": "Code galat hai ya expire ho gaya hai. Naya code mangayein ya phir se shuru karein.",
+        "otpCooldown": "Bahut zyada requests. Dobara try karne se pehle kam se kam ek minute rukein.",
+        "otpUnavailable": "Verification email nahi bhej paaye. Baad mein try karein."
+    }
+};
+
 const businessTypes = {
     en: [
         "Supermarket", "Grocery", "Pharmacy",
@@ -124,6 +163,8 @@ Object.entries(translations).forEach(
                 values[index]
             ])
         );
+
+        Object.assign(resource, otpTranslations[language]);
 
         typeKeys.forEach((key, index) => {
             resource[key] =

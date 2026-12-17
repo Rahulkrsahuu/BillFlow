@@ -1,4 +1,5 @@
 const bcrypt = require("bcryptjs");
+const emailOtp = require("../services/emailOtp");
 
 const User = require("../models/User");
 const Store = require("../models/Store");
@@ -16,6 +17,13 @@ const publicUser = (user) => ({
     role: user.role,
     preferences: user.preferences
 });
+
+const otpFailure = (error, res, next) => {
+    if (!(error instanceof emailOtp.OtpError)) return next(error);
+    return res.status(error.status).json({
+        success: false, code: error.code, message: error.message
+    });
+};
 
 const accountData = async (user) => ({
     user: publicUser(user),
@@ -90,20 +98,13 @@ const register = async (req, res, next) => {
         const hashedPassword =
             await bcrypt.hash(password, 12);
 
-        const user = await User.create({
+        const challenge = await emailOtp.begin(normalizedEmail, {
+            purpose: "register",
             name: name.trim(),
-            email: normalizedEmail,
-            password: hashedPassword
+            passwordHash: hashedPassword
         });
 
-        await createSession(user, req, res);
-
-        res.status(201).json({
-            success: true,
-            message: "Account created successfully.",
-            user: publicUser(user),
-            store: null
-        });
+        res.status(202).json({ success: true, verificationRequired: true, challenge });
 
     } catch (error) {
 
@@ -114,7 +115,7 @@ const register = async (req, res, next) => {
             });
         }
 
-        next(error);
+        return otpFailure(error, res, next);
     }
 };
 
@@ -157,23 +158,62 @@ const login = async (req, res, next) => {
             });
         }
 
-        const data = await accountData(user);
-
-        await createSession(user, req, res);
-
-        res.status(200).json({
-            success: true,
-            message: "Login successful.",
-            ...data
+        const challenge = await emailOtp.begin(user.email, {
+            purpose: "login", userId: user._id
         });
 
+        res.status(202).json({ success: true, verificationRequired: true, challenge });
+
     } catch (error) {
-        next(error);
+        return otpFailure(error, res, next);
+    }
+};
+
+const resendEmailCode = async (req, res, next) => {
+    try {
+        await emailOtp.resend(req.body?.challenge);
+        res.status(202).json({ success: true });
+    } catch (error) {
+        return otpFailure(error, res, next);
+    }
+};
+
+const verifyEmailCode = async (req, res, next) => {
+    try {
+        const { challenge, code } = req.body || {};
+        const pending = await emailOtp.consume(challenge, code);
+        const now = new Date();
+        let user;
+
+        if (pending.purpose === "register") {
+            user = await User.create({
+                name: pending.name,
+                email: pending._id,
+                password: pending.passwordHash,
+                emailVerifiedAt: now
+            });
+        } else {
+            user = await User.findOneAndUpdate(
+                { _id: pending.userId, email: pending._id, isActive: true },
+                { $set: { emailVerifiedAt: now } },
+                { returnDocument: "after" }
+            );
+            if (!user) return res.status(401).json({ success: false, code: "INVALID_OTP" });
+        }
+
+        const data = await accountData(user);
+        await createSession(user, req, res);
+        return res.status(pending.purpose === "register" ? 201 : 200).json({ success: true, ...data });
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({ success: false, message: "Account already exists." });
+        }
+        return otpFailure(error, res, next);
     }
 };
 
 
-// CURRENT USER
+// // CURRENT USER
 
 const getMe = async (req, res, next) => {
 
@@ -221,6 +261,8 @@ const logout = async (req, res, next) => {
 module.exports = {
     register,
     login,
+    verifyEmailCode,
+    resendEmailCode,
     getMe,
     logout
 };

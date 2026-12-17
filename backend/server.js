@@ -22,6 +22,7 @@ const connectDB = require("./config/db");
 const User = require("./models/User");
 const Store = require("./models/Store");
 const Session = require("./models/Session");
+const EmailChallenge = require("./models/EmailChallenge");
 const Product = require("./models/Product");
 const Cart = require("./models/Cart");
 const Invoice = require("./models/Invoice");
@@ -157,6 +158,7 @@ const models = [
   User,
   Store,
   Session,
+  EmailChallenge,
   Product,
   Cart,
   Invoice,

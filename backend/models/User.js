@@ -23,6 +23,8 @@ const userSchema = new mongoose.Schema({
         select: false
     },
 
+    emailVerifiedAt: Date,
+
     role: {
         type: String,
         enum: ["owner", "admin", "manager", "cashier"],

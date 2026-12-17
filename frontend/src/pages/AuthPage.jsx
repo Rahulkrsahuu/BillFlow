@@ -17,7 +17,10 @@ export default function AuthPage({ isRegister = false }) {
 
     const { t } = useTranslation();
 
-    const { login, register } = useAuth();
+    const { login, register, verifyEmail, resendEmail } = useAuth();
+    const [challenge, setChallenge] = useState("");
+    const [code, setCode] = useState("");
+    const [notice, setNotice] = useState("");
 
     const [form, setForm] = useState({
         name: "",
@@ -36,38 +39,66 @@ export default function AuthPage({ isRegister = false }) {
         }));
     };
 
-    const handleSubmit = async (e) => {
+    const showError = (err) => {
+        const status = err.response?.status;
+        const type = err.response?.data?.code;
+        setError(
+            type === "INVALID_OTP" ? "invalidOtp" :
+            status === 429 ? "otpCooldown" :
+            type === "EMAIL_UNAVAILABLE" ? "otpUnavailable" :
+            status === 401 ? "invalidCredentials" :
+            status === 409 ? "accountExists" :
+            status === 400 ? "invalidDetails" :
+            "authError"
+        );
+    };
 
-        e.preventDefault();
-
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        if (loading) return;
         setLoading(true);
         setError("");
-
+        setNotice("");
         try {
-
-            if (isRegister) {
-                await register(form);
+            if (challenge) {
+                await verifyEmail({ challenge, code });
             } else {
-                await login({
-                    email: form.email,
-                    password: form.password
+                const data = isRegister ? await register(form) : await login({
+                    email: form.email, password: form.password
                 });
+                if (!data?.challenge) throw new Error("Missing email verification challenge");
+                setChallenge(data.challenge);
+                setForm((prev) => ({ ...prev, password: "" }));
+                setShowPassword(false);
             }
-
         } catch (err) {
-
-            const status = err.response?.status;
-
-            setError(
-                status === 401 ? "invalidCredentials" :
-                status === 409 ? "accountExists" :
-                status === 400 ? "invalidDetails" :
-                "authError"
-            );
-
+            showError(err);
         } finally {
             setLoading(false);
         }
+    };
+
+    const resendCode = async () => {
+        if (loading) return;
+        setLoading(true);
+        setError("");
+        setNotice("");
+        try {
+            await resendEmail(challenge);
+            setCode("");
+            setNotice("otpResent");
+        } catch (err) {
+            showError(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const restart = () => {
+        setChallenge("");
+        setCode("");
+        setNotice("");
+        setError("");
     };
 
     return (
@@ -150,9 +181,7 @@ export default function AuthPage({ isRegister = false }) {
 
                         <h2 className="text-3xl
                             font-extrabold mb-8">
-                            {t(isRegister
-                                ? "register"
-                                : "login")}
+                            {t(challenge ? "verifyEmail" : isRegister ? "register" : "login")}
                         </h2>
 
                         {error && (
@@ -164,6 +193,30 @@ export default function AuthPage({ isRegister = false }) {
                             </div>
                         )}
 
+                        {notice && <p role="status" className="mb-4 text-sm">{t(notice)}</p>}
+
+                        {challenge ? (
+                            <>
+                                <p className="mb-4 text-sm text-[var(--text-secondary)]">
+                                    {t("otpInstructions", { email: form.email.trim() })}
+                                </p>
+                                <label className="bf-label">
+                                    {t("emailCode")}
+                                    <input
+                                        className="bf-input"
+                                        name="code"
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
+                                        pattern="[0-9]{6}"
+                                        maxLength={6}
+                                        value={code}
+                                        onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ""))}
+                                        required
+                                    />
+                                </label>
+                            </>
+                        ) : (
+                            <>
                         {isRegister && (
                             <label className="bf-label">
 
@@ -200,7 +253,7 @@ export default function AuthPage({ isRegister = false }) {
 
                         <label className="bf-label">
 
-                            {t("password")}
+                            {t("billflowPassword")}
 
                             <div className="relative">
 
@@ -242,19 +295,29 @@ export default function AuthPage({ isRegister = false }) {
 
                         </label>
 
-                        <button
-                            disabled={loading}
+                            </>
+                        )}
+
+                        <button type="submit"
+                            disabled={loading || Boolean(challenge && code.length !== 6)}
                             className="bf-button"
                         >
                             {loading
                                 ? t("processing")
-                                : t(isRegister
-                                    ? "register"
-                                    : "login")}
+                                : t(challenge ? "verifyEmail" : isRegister ? "register" : "login")}
 
                             <ArrowRight size={18} />
 
                         </button>
+
+                        {challenge && (
+                            <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm">
+                                <button type="button" disabled={loading} onClick={resendCode}
+                                    className="font-semibold text-[var(--accent)]">{t("resendCode")}</button>
+                                <button type="button" disabled={loading} onClick={restart}
+                                    className="font-semibold text-[var(--accent)]">{t("startOver")}</button>
+                            </div>
+                        )}
 
                         <p className="text-center text-sm
                             mt-6 text-[var(--text-secondary)]">

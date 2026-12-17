@@ -28,13 +28,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     checkSession();
   }, []);
-  const login = async (values) => {
-    const { data } = await api.post("/auth/login", values);
+  const login = async (values) => (await api.post("/auth/login", values)).data;
+  const register = async (values) => (await api.post("/auth/register", values)).data;
+  const verifyEmail = async (values) => {
+    const { data } = await api.post("/auth/otp/verify", values);
     updateAccount(data);
   };
-  const register = async (values) => {
-    const { data } = await api.post("/auth/register", values);
-    updateAccount(data);
+  const resendEmail = async (challenge) => {
+    await api.post("/auth/otp/resend", { challenge });
   };
   const createStore = async (values) => {
     const { data } = await api.post("/stores", values);
@@ -72,6 +73,8 @@ export function AuthProvider({ children }) {
         checkSession,
         login,
         register,
+        verifyEmail,
+        resendEmail,
         createStore,
         refreshStore,
         updateStore,

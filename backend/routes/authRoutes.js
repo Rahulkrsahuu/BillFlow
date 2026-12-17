@@ -7,6 +7,8 @@ const {
 const {
     register,
     login,
+    verifyEmailCode,
+    resendEmailCode,
     getMe,
     logout
 } = require("../controllers/authController");
@@ -29,6 +31,8 @@ const authLimiter = rateLimit({
 
 router.post("/register", authLimiter, register);
 router.post("/login", authLimiter, login);
+router.post("/otp/verify", authLimiter, verifyEmailCode);
+router.post("/otp/resend", authLimiter, resendEmailCode);
 
 router.get("/me", requireAuth, getMe);
 router.post("/logout", requireAuth, logout);
